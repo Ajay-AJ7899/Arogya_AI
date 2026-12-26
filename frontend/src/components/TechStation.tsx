@@ -9,7 +9,7 @@ import { usePatients } from "@/hooks/usePatients";
 import { updatePatient, addLabRecords, type LabRecord } from "@/store/patientStore";
 import { toast } from "sonner";
 
-const API_BASE = "http://192.168.137.1:8000/api";
+const API_BASE = "http://127.0.0.1:8001/api";
 
 interface LabEntry {
   test: string;

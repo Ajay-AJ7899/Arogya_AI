@@ -1,0 +1,16 @@
+name: arogya-ai
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - ../.local/data:/data/db
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 3s
+      timeout: 10s
+      retries: 3

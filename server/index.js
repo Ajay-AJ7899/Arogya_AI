@@ -5,13 +5,13 @@ import Patient from "./models/Patient.js";
 import DoneReport from "./models/DoneReport.js";
 
 // ─── Config ──────────────────────────────────────────────────────────────────
-const MONGO_URI = "mongodb://192.168.137.1:27017/astrava";
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/astrava";
 const PORT = 3001;
 
 // ─── Connect ─────────────────────────────────────────────────────────────────
 mongoose
     .connect(MONGO_URI)
-    .then(() => console.log(`✅ MongoDB connected → ${MONGO_URI}`))
+    .then(() => console.log("✅ MongoDB connected"))
     .catch((err) => { console.error("❌ MongoDB connection failed:", err.message); process.exit(1); });
 
 // ─── App ─────────────────────────────────────────────────────────────────────
@@ -147,8 +147,8 @@ app.get("/api/done-reports/:patientId", async (req, res) => {
 });
 
 // ─── Start ───────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-    console.log(`🚀 Astrava API server running on http://localhost:${PORT}`);
+app.listen(PORT, "127.0.0.1", () => {
+    console.log(`🚀 Arogya AI server running on http://127.0.0.1:${PORT}`);
     console.log(`   Patients  → GET/POST/PATCH http://localhost:${PORT}/api/patients`);
     console.log(`   Reports   → GET/POST       http://localhost:${PORT}/api/done-reports`);
 });

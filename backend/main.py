@@ -1,8 +1,9 @@
 from fastapi import FastAPI, UploadFile, File, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from ai_engine import analyze_xray, analyze_ct, analyze_mri, analyze_severity_medsiglip
-import shutil
 import os
 import time
 from collections import defaultdict, deque
@@ -19,18 +20,14 @@ metrics = {
     "server_start": datetime.now().isoformat(),
 }
 
-app = FastAPI()
+app = FastAPI(title="Arogya AI")
+app.mount("/tools", StaticFiles(directory=Path(__file__).parent / "tools", html=True), name="tools")
 
 # ── MongoDB Connection ────────────────────────────────────────────────────────
-try:
-    mongo_client = MongoClient("mongodb://127.0.0.1:27017/", serverSelectionTimeoutMS=2000)
-    # Trigger a server request to check connection
-    mongo_client.server_info()
-    db = mongo_client["medscan_db"]
-    print("Successfully connected to MongoDB.")
-except Exception as e:
-    print(f"Failed to connect to MongoDB: {e}")
-    mongo_client = None
+mongo_client = MongoClient(
+    os.getenv("MONGO_URI", "mongodb://127.0.0.1:27017/astrava"),
+    serverSelectionTimeoutMS=2000,
+)
 
 # Allow your local HTML file to talk to the API
 app.add_middleware(
@@ -86,13 +83,11 @@ async def get_metrics():
             "success_rate": round((count - errors) / count * 100, 1) if count else 100
         })
     # Check MongoDB status
-    mongo_status = "Disconnected"
-    if mongo_client:
-        try:
-            mongo_client.admin.command('ping')
-            mongo_status = "Connected"
-        except Exception:
-            mongo_status = "Disconnected"
+    try:
+        mongo_client.admin.command("ping")
+        mongo_status = "Connected"
+    except Exception:
+        mongo_status = "Disconnected"
 
     return JSONResponse({
         "total_requests": metrics["total_requests"],
@@ -102,8 +97,6 @@ async def get_metrics():
         "mongodb_status": mongo_status
     })
 
-# Create a temp folder for uploaded scans
-os.makedirs("temp_uploads", exist_ok=True)
 
 @app.post("/api/pneumonia-xray")
 async def triage_patient(
@@ -111,12 +104,9 @@ async def triage_patient(
     lab_notes: str = Form(...),
     xray_file: UploadFile = File(...)
 ):
-    file_path = f"temp_uploads/{xray_file.filename}"
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(xray_file.file, buffer)
-
-    image_score = analyze_xray(file_path)
-    severity = analyze_severity_medsiglip(file_path, "xray")  # Uses XRAY_PROMPTS
+    image_score = analyze_xray(xray_file.file)
+    await xray_file.seek(0)
+    severity = analyze_severity_medsiglip(xray_file.file, "xray")
 
     normalized_severity = severity["severity_score"] / 10.0
     final_priority = (0.6 * image_score) + (0.4 * normalized_severity)
@@ -137,12 +127,9 @@ async def ct_scan(
     lab_notes: str = Form(...),
     ct_file: UploadFile = File(...)
 ):
-    file_path = f"temp_uploads/{ct_file.filename}"
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(ct_file.file, buffer)
-
-    image_score = analyze_ct(file_path)
-    severity = analyze_severity_medsiglip(file_path, "ct")  # Uses CT_PROMPTS
+    image_score = analyze_ct(ct_file.file)
+    await ct_file.seek(0)
+    severity = analyze_severity_medsiglip(ct_file.file, "ct")
 
     normalized_severity = severity["severity_score"] / 10.0
     final_priority = (0.6 * image_score) + (0.4 * normalized_severity)
@@ -163,12 +150,9 @@ async def brain_mri(
     lab_notes: str = Form(...),
     mri_file: UploadFile = File(...)
 ):
-    file_path = f"temp_uploads/{mri_file.filename}"
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(mri_file.file, buffer)
-
-    image_score = analyze_mri(file_path)
-    severity = analyze_severity_medsiglip(file_path, "mri")  # Uses MRI_PROMPTS
+    image_score = analyze_mri(mri_file.file)
+    await mri_file.seek(0)
+    severity = analyze_severity_medsiglip(mri_file.file, "mri")
 
     normalized_severity = severity["severity_score"] / 10.0
     final_priority = (0.6 * image_score) + (0.4 * normalized_severity)

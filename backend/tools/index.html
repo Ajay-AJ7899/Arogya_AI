@@ -12,7 +12,7 @@
 
     <div class="max-w-6xl mx-auto">
         <h1 class="text-3xl font-bold mb-2 text-blue-400">Radiology AI Triage - Upload Portal</h1>
-        <p class="text-gray-400 mb-8 text-sm">Powered by ViT (X-Ray) + CLIP (CT Scan) + Llama 3.2</p>
+        <p class="text-gray-400 mb-8 text-sm">ViT for X-ray and brain MRI, Swin for CT, and MedSigLIP for severity scoring</p>
 
         <!-- Scan Type Toggle -->
         <div class="flex gap-2 mb-6">
@@ -181,19 +181,19 @@
                 const file = document.getElementById('xrayFile').files[0];
                 if (!file) { alert('Please upload an X-Ray image.'); resetUI(); return; }
                 formData.append('xray_file', file);
-                endpoint = 'http://localhost:8000/api/pneumonia-xray';
+                endpoint = '/api/pneumonia-xray';
                 document.getElementById('loadingMsg').textContent = 'Analysing X-Ray with ViT model...';
             } else if (currentTab === 'ct') {
                 const file = document.getElementById('ctFile').files[0];
                 if (!file) { alert('Please upload a CT Scan image.'); resetUI(); return; }
                 formData.append('ct_file', file);
-                endpoint = 'http://localhost:8000/api/ct-scan';
+                endpoint = '/api/ct-scan';
                 document.getElementById('loadingMsg').textContent = 'Analysing CT Scan with Swin model...';
             } else {
                 const file = document.getElementById('mriFile').files[0];
                 if (!file) { alert('Please upload a Brain MRI image.'); resetUI(); return; }
                 formData.append('mri_file', file);
-                endpoint = 'http://localhost:8000/api/brain-mri';
+                endpoint = '/api/brain-mri';
                 document.getElementById('loadingMsg').textContent = 'Analysing Brain MRI with ViT tumor model...';
             }
 
@@ -221,7 +221,7 @@
 
             } catch (error) {
                 console.error('Error:', error);
-                alert('Failed to connect to the backend. Is FastAPI running on port 8000?');
+                alert('Failed to connect to the backend. Is the Arogya AI service running?');
                 document.getElementById('loadingState').classList.add('hidden');
                 document.getElementById('idleState').classList.remove('hidden');
             } finally {

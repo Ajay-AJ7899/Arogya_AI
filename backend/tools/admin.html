@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedScan API Usage Dashboard</title>
+    <title>Arogya AI Usage Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -43,7 +43,7 @@
                             d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
                         </path>
                     </svg>
-                    MedScan API Telemetry
+                    Arogya AI Telemetry
                 </h1>
                 <p class="text-gray-400 text-sm mt-1">Real-time usage and performance metrics</p>
             </div>
@@ -171,7 +171,7 @@
                             <span class="font-medium">2 Seconds</span>
                         </div>
                         <div class="pt-2 text-center">
-                            <a href="/" class="text-blue-400 hover:text-blue-300 text-xs transition-colors underline">←
+                            <a href="/tools/" class="text-blue-400 hover:text-blue-300 text-xs transition-colors underline">←
                                 Back to Upload Portal</a>
                         </div>
                     </div>
@@ -182,7 +182,7 @@
     </div>
 
     <script>
-        const API_URL = 'http://localhost:8000/api/metrics';
+        const API_URL = '/api/metrics';
         let serverStartTime = null;
         let trafficChart = null;
 

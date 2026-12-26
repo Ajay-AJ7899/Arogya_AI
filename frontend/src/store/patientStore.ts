@@ -2,7 +2,7 @@
 // Writes go to MongoDB immediately; reads use the in-memory snapshot for speed.
 // Call initPatients() once on app mount to hydrate from the database.
 
-export const DB_API = "http://localhost:3001/api";
+export const DB_API = "http://127.0.0.1:3001/api";
 
 export interface LabRecord {
   date: string;

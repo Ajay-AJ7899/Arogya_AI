@@ -1,6 +1,6 @@
 from transformers import pipeline, AutoProcessor, AutoModel
 from PIL import Image
-import os
+from typing import BinaryIO
 import torch
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -68,7 +68,7 @@ MRI_PROMPTS = [
 MEDSIGLIP_TEMPERATURE = 0.3
 
 
-def analyze_xray(image_path: str):
+def analyze_xray(image_path: str | BinaryIO):
     """Takes an image path and returns the anomaly score (0.0 to 1.0)"""
     img = Image.open(image_path).convert("RGB")
     results = image_classifier(img)
@@ -77,7 +77,7 @@ def analyze_xray(image_path: str):
             return res['score']
     return 0.0
 
-def analyze_ct(image_path: str) -> float:
+def analyze_ct(image_path: str | BinaryIO) -> float:
     """Takes a CT scan image and returns cancer anomaly score (0.0 to 1.0).
     
     Uses oohtmeel/swin-tiny-patch4-finetuned-lung-cancer-ct-scans.
@@ -94,7 +94,7 @@ def analyze_ct(image_path: str) -> float:
     
     return round(results[0]['score'], 4)
 
-def analyze_mri(image_path: str) -> float:
+def analyze_mri(image_path: str | BinaryIO) -> float:
     """Takes a Brain MRI image and returns tumor anomaly score (0.0 to 1.0).
     
     Uses DunnBC22/vit-base-patch16-224-in21k_brain_tumor_diagnosis.
@@ -113,7 +113,7 @@ def analyze_mri(image_path: str) -> float:
 
     return round(anomaly_score, 4)
 
-def analyze_severity_medsiglip(image_path: str, scan_type: str = "xray") -> dict:
+def analyze_severity_medsiglip(image_path: str | BinaryIO, scan_type: str = "xray") -> dict:
     """Uses MedSigLIP (google/medsiglip-448) to score medical image severity.
     
     Uses clinical prompts + temperature sharpening to spread scores across 1–10.

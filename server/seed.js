@@ -5,7 +5,7 @@
 import mongoose from "mongoose";
 import Patient from "./models/Patient.js";
 
-const MONGO_URI = "mongodb://192.168.137.1:27017/astrava";
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/astrava";
 
 const seedPatients = [
     {
@@ -76,7 +76,7 @@ const seedPatients = [
 
 async function seed() {
     await mongoose.connect(MONGO_URI);
-    console.log("Connected to MongoDB:", MONGO_URI);
+    console.log("Connected to MongoDB");
 
     const count = await Patient.countDocuments();
     if (count > 0) {
